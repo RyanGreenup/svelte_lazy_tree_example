@@ -19,6 +19,13 @@
 	function addVisibleNode(nodeId: string) {
 		visibleNodes = new Set([...visibleNodes, nodeId]);
 		visibleNodesChanged?.({ visibleNodes });
+		
+		// After adding a node, refresh the visible elements
+		setTimeout(() => {
+			// This ensures the DOM has updated before we try to select elements
+			const elements = getVisibleNodeElements();
+			console.log(`After expansion: ${elements.length} visible elements`);
+		}, 0);
 	}
 	
 	// Function to remove a node and its children from visible nodes
@@ -36,21 +43,28 @@
 		
 		visibleNodes = newVisibleNodes;
 		visibleNodesChanged?.({ visibleNodes });
+		
+		// After removing nodes, refresh the visible elements
+		setTimeout(() => {
+			// This ensures the DOM has updated before we try to select elements
+			const elements = getVisibleNodeElements();
+			console.log(`After collapse: ${elements.length} visible elements`);
+		}, 0);
 	}
 	
 	// Get all visible node elements in the DOM
 	function getVisibleNodeElements(): HTMLElement[] {
 		if (!containerRef) return [];
 		
+		// Get all node elements
 		const nodeElements = Array.from(
 			containerRef.querySelectorAll('[data-node-id]')
 		) as HTMLElement[];
 		
-		// Filter to only include visible nodes
-		return nodeElements.filter(el => {
-			const nodeId = el.getAttribute('data-node-id');
-			return nodeId && visibleNodes.has(nodeId);
-		});
+		// We don't need to filter by visibleNodes set because DOM elements
+		// that are not visible in the UI won't be returned by querySelector
+		// Just return all elements with data-node-id that are in the DOM
+		return nodeElements;
 	}
 	
 	// Handle keyboard navigation
@@ -62,9 +76,14 @@
 		if (visibleElements.length === 0) return;
 		
 		// Find the index of the currently selected node
-		const currentIndex = visibleElements.findIndex(
+		let currentIndex = visibleElements.findIndex(
 			el => el.getAttribute('data-node-id') === selectedNodeId
 		);
+		
+		// If no item is selected or the selected item isn't found, default to first item
+		if (currentIndex === -1) {
+			currentIndex = 0;
+		}
 		
 		let newIndex: number;
 		if (event.key === 'j') {
@@ -83,16 +102,44 @@
 				selectedNodeId = nodeId;
 				// Scroll the element into view if needed
 				newSelectedElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+				
+				// Debug log to see what's happening
+				console.log('Selected node:', nodeId, 'Index:', newIndex, 'Total visible:', visibleElements.length);
 			}
 		}
 	}
 	
+	// Debug function to log visible nodes
+	function logVisibleNodes() {
+		const elements = getVisibleNodeElements();
+		console.log('Visible elements:', elements.length);
+		elements.forEach((el, i) => {
+			const nodeId = el.getAttribute('data-node-id');
+			console.log(`${i}: ${nodeId}`);
+		});
+		console.log('Selected node:', selectedNodeId);
+	}
+
 	// Set up keyboard event listeners
 	onMount(() => {
 		if (containerRef) {
 			containerRef.focus();
+			
+			// Add a global key for debugging
+			window.addEventListener('keydown', (e) => {
+				if (e.key === 'D' && e.ctrlKey) {
+					logVisibleNodes();
+				}
+			});
 		}
-		return () => {};
+		
+		return () => {
+			window.removeEventListener('keydown', (e) => {
+				if (e.key === 'D' && e.ctrlKey) {
+					logVisibleNodes();
+				}
+			});
+		};
 	});
 </script>
 
