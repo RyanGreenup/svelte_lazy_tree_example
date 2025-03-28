@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script module lang="ts">
 	// Define the TreeNode interface in module context so it can be exported
 	export interface TreeNodeType {
         id: string;
