@@ -1,18 +1,23 @@
-<script>
+<script lang="ts">
 	import { ChevronRight } from '@lucide/svelte';
 
-	export let tree;
-	const { label, children } = tree;
-	let expanded = false;
-	let itemsInView = [];
+	interface TreeNode {
+		label: string;
+		children?: TreeNode[];
+	}
 
-	const toggleExpansion = () => {
+	export let tree: TreeNode;
+	const { label, children = [] } = tree;
+	let expanded: boolean = false;
+	let itemsInView: TreeNode[] = [];
+
+	const toggleExpansion = (): void => {
 		expanded = !expanded;
 		updateView();
 	};
 
-	const updateView = () => {
-		if (expanded) {
+	const updateView = (): void => {
+		if (expanded && children) {
 			// Only take the first 100 nodes from the expanded children.
 			itemsInView = children.slice(0, 100);
 		} else {
