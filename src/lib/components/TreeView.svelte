@@ -31,10 +31,10 @@
 <div class="tree-container">
 	<div class="tree-item">
 		{#if children}
-			<div 
-				class="tree-node" 
+			<div
+				class="tree-node"
 				role="button"
-				tabindex="0"
+				tabindex="-1"
 				aria-expanded={expanded}
 				on:click={toggleExpansion}
 				on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? toggleExpansion() : null}
