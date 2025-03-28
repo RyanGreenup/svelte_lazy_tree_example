@@ -1,19 +1,10 @@
 <script lang="ts">
 	import TreeView from '../lib/components/TreeView.svelte';
 	import { v4 as uuidv4 } from 'uuid';
-  import {
-    Folder,
-    LucideSidebar,
-    Menu,
-    File,
-    Plus,
-    Trash,
-    Edit,
-    Search,
-  } from "@lucide/svelte";
+	import { Folder, LucideSidebar, Menu, File, Plus, Trash, Edit, Search } from '@lucide/svelte';
 
 	interface TreeNode {
-        id: string
+		id: string;
 		label: string;
 		children?: TreeNode[];
 	}
@@ -45,19 +36,20 @@
 	const tree: TreeNode = generateTree('Notes', 0, 5, 5);
 
 	// Active note state
-	let activeNote = "Welcome to NoteTaker";
-	let noteContent = "This is a modern notetaking app built with SvelteKit and daisyUI. Use the tree view on the left to navigate through your notes.";
+	let activeNote = 'Welcome to NoteTaker';
+	let noteContent =
+		'This is a modern notetaking app built with SvelteKit and daisyUI. Use the tree view on the left to navigate through your notes.';
 </script>
 
-<div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+<div class="grid grid-cols-1 gap-4 md:grid-cols-4">
 	<!-- Sidebar with TreeView -->
-	<div class="md:col-span-1 bg-base-200 rounded-box p-4 shadow-lg">
-		<div class="flex justify-between items-center mb-4">
+	<div class="bg-base-200 rounded-box p-4 shadow-lg md:col-span-1">
+		<div class="mb-4 flex items-center justify-between">
 			<h2 class="text-xl font-bold">Notes</h2>
 			<button class="btn btn-sm btn-primary">New</button>
 		</div>
 		<div class="divider"></div>
-		<div class="overflow-y-auto max-h-[70vh]">
+		<div class="max-h-[70vh] overflow-y-auto">
 			<TreeView {tree} />
 		</div>
 	</div>
@@ -66,20 +58,21 @@
 	<div class="md:col-span-3">
 		<div class="card bg-base-200 shadow-lg">
 			<div class="card-body">
-				<div class="flex justify-between items-center">
+				<div class="flex items-center justify-between">
 					<h2 class="card-title">{activeNote}</h2>
 					<div>
 						<button class="btn btn-sm btn-ghost">
-                        <Edit class="w-5 h-5"/>
+							<Edit class="h-5 w-5" />
 						</button>
 						<button class="btn btn-sm btn-ghost">
-                            <Trash class="w-5 h-5"/>
+							<Trash class="h-5 w-5" />
 						</button>
 					</div>
 				</div>
 				<div class="divider"></div>
-				<textarea class="textarea textarea-bordered w-full h-64" bind:value={noteContent}></textarea>
-				<div class="card-actions justify-end mt-4">
+				<textarea class="textarea textarea-bordered h-64 w-full" bind:value={noteContent}
+				></textarea>
+				<div class="card-actions mt-4 justify-end">
 					<button class="btn btn-primary">Save</button>
 				</div>
 			</div>
