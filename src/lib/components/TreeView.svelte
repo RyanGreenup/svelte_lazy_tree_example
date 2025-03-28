@@ -31,7 +31,14 @@
 <div class="tree-container">
 	<div class="tree-item">
 		{#if children}
-			<div class="tree-node" on:click={toggleExpansion}>
+			<div 
+				class="tree-node" 
+				role="button"
+				tabindex="0"
+				aria-expanded={expanded}
+				on:click={toggleExpansion}
+				on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? toggleExpansion() : null}
+			>
 				<span class="tree-icon" class:tree-icon-expanded={expanded}>
 					<ChevronRight class="h-4 w-4" />
 				</span>
