@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChevronRight } from '@lucide/svelte';
+	import { createEventDispatcher } from 'svelte';
 
 	interface TreeNode {
         id: string;
@@ -13,10 +14,30 @@
 	const { label, children = [] } = tree;
 	let expanded: boolean = false;
 	let itemsInView: TreeNode[] = [];
+	let visibleChildIds: string[] = [];
+	
+	const dispatch = createEventDispatcher();
 
 	const toggleExpansion = (): void => {
 		expanded = !expanded;
 		updateView();
+		
+		if (expanded) {
+			// Dispatch event when node is expanded
+			dispatch('nodeExpanded', { 
+				nodeId: tree.id,
+				depth
+			});
+		} else {
+			// Dispatch event when node is collapsed with all child IDs
+			dispatch('nodeCollapsed', { 
+				nodeId: tree.id,
+				childIds: visibleChildIds,
+				depth
+			});
+			// Reset visible child IDs when collapsed
+			visibleChildIds = [];
+		}
 	};
 
 	const updateView = (): void => {
@@ -26,6 +47,27 @@
 		} else {
 			itemsInView = [];
 		}
+	};
+	
+	// Track child node expansion/collapse
+	const handleNodeExpanded = (event) => {
+		// Add child node ID to our visible children list
+		visibleChildIds = [...visibleChildIds, event.detail.nodeId];
+		// Forward the event up
+		dispatch('nodeExpanded', event.detail);
+	};
+	
+	const handleNodeCollapsed = (event) => {
+		// Remove collapsed child IDs from our visible children list
+		const childToRemove = event.detail.nodeId;
+		const childrenToRemove = event.detail.childIds;
+		
+		visibleChildIds = visibleChildIds.filter(id => 
+			id !== childToRemove && !childrenToRemove.includes(id)
+		);
+		
+		// Forward the event up
+		dispatch('nodeCollapsed', event.detail);
 	};
 
 	updateView();
@@ -49,7 +91,12 @@
 	{#if expanded}
 		<div class="tree-children">
 			{#each itemsInView as child, i}
-				<svelte:self tree={child} depth={depth + 1} />
+				<svelte:self 
+					tree={child} 
+					depth={depth + 1} 
+					on:nodeExpanded={handleNodeExpanded}
+					on:nodeCollapsed={handleNodeCollapsed}
+				/>
 			{/each}
 			{#if children.length > 100}
 				<div class="tree-more-items">... more items available ...</div>
