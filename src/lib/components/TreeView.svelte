@@ -7,15 +7,13 @@
 		children?: TreeNode[];
 	}
 
-	export let tree: TreeNode;
+	let { tree, visibleNodesChanged } = $props<{
+		tree: TreeNode,
+		visibleNodesChanged?: (event: { visibleNodes: Set<string> }) => void
+	}>();
 	
 	// Store visible nodes in the DOM
 	let visibleNodes: Set<string> = new Set([tree.id]);
-	
-	// Callback props for node events
-	let { visibleNodesChanged } = $props<{
-		visibleNodesChanged?: (event: { visibleNodes: Set<string> }) => void
-	}>();
 	
 	// Function to add a node to visible nodes
 	function addVisibleNode(nodeId: string) {
@@ -39,7 +37,7 @@
 <div class="tree-container">
 	<div class="tree-item">
 		<TreeNode 
-			{tree} 
+			tree={tree} 
 			nodeExpanded={(detail) => addVisibleNode(detail.nodeId)} 
 			nodeCollapsed={(detail) => removeVisibleNode(detail.nodeId, detail.childIds)} 
 		/>

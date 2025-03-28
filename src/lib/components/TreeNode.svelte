@@ -7,11 +7,9 @@
 		children?: TreeNode[];
 	}
 
-	export let tree: TreeNode;
-	export let depth: number = 0;
-	
-	// Define callback props
-	let { nodeExpanded, nodeCollapsed } = $props<{
+	let { tree, depth = 0, nodeExpanded, nodeCollapsed } = $props<{
+		tree: TreeNode,
+		depth?: number,
 		nodeExpanded?: (detail: { nodeId: string, depth: number }) => void,
 		nodeCollapsed?: (detail: { nodeId: string, childIds: string[], depth: number }) => void
 	}>();
@@ -53,14 +51,14 @@
 	};
 	
 	// Track child node expansion/collapse
-	const handleNodeExpanded = (detail) => {
+	const handleNodeExpanded = (detail: { nodeId: string, depth: number }) => {
 		// Add child node ID to our visible children list
 		visibleChildIds = [...visibleChildIds, detail.nodeId];
 		// Forward the event up
 		nodeExpanded?.(detail);
 	};
 	
-	const handleNodeCollapsed = (detail) => {
+	const handleNodeCollapsed = (detail: { nodeId: string, childIds: string[], depth: number }) => {
 		// Remove collapsed child IDs from our visible children list
 		const childToRemove = detail.nodeId;
 		const childrenToRemove = detail.childIds;
