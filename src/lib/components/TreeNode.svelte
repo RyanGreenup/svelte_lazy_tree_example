@@ -12,11 +12,12 @@
 	// Self-import for recursive rendering (replacing svelte:self)
 	import TreeNodeSelf from './TreeNode.svelte';
 
-	let { tree, depth = 0, nodeExpanded, nodeCollapsed } = $props<{
+	let { tree, depth = 0, nodeExpanded, nodeCollapsed, selectedNodeId } = $props<{
 		tree: TreeNodeType,
 		depth?: number,
 		nodeExpanded?: (detail: { nodeId: string, depth: number }) => void,
-		nodeCollapsed?: (detail: { nodeId: string, childIds: string[], depth: number }) => void
+		nodeCollapsed?: (detail: { nodeId: string, childIds: string[], depth: number }) => void,
+		selectedNodeId?: string | null
 	}>();
 	
 	const { label, children = [] } = tree;
@@ -82,6 +83,7 @@
 {#if children.length > 0}
 	<div
 		class="tree-node"
+		class:selected={selectedNodeId === tree.id}
 		role="button"
 		tabindex="-1"
 		data-node-id={tree.id}
@@ -102,6 +104,7 @@
 					depth={depth + 1} 
 					nodeExpanded={handleNodeExpanded}
 					nodeCollapsed={handleNodeCollapsed}
+					selectedNodeId={selectedNodeId}
 				/>
 			{/each}
 			{#if children.length > 100}
@@ -110,7 +113,7 @@
 		</div>
 	{/if}
 {:else}
-	<div class="tree-leaf" data-node-id={tree.id}>
+	<div class="tree-leaf" class:selected={selectedNodeId === tree.id} data-node-id={tree.id}>
 		<span class="tree-leaf-spacer"></span>
 		<span class="tree-label">{label} <span class="tree-id">[{tree.id.substring(0, 8)}]</span></span>
 	</div>
@@ -129,6 +132,11 @@
 	.tree-node:hover {
 		background-color: hsl(var(--b2, 217 19% 27%));
 	}
+	
+	.tree-node.selected {
+		background-color: hsl(var(--p, 262 80% 50%) / 0.2);
+		outline: 1px solid hsl(var(--p, 262 80% 50%) / 0.5);
+	}
 
 	.tree-leaf {
 		display: flex;
@@ -139,6 +147,11 @@
 
 	.tree-leaf:hover {
 		background-color: hsl(var(--b2, 217 19% 27%));
+	}
+	
+	.tree-leaf.selected {
+		background-color: hsl(var(--p, 262 80% 50%) / 0.2);
+		outline: 1px solid hsl(var(--p, 262 80% 50%) / 0.5);
 	}
 
 	.tree-icon {
