@@ -1,19 +1,13 @@
 <script lang="ts">
-	import TreeNode from './TreeNode.svelte';
-
-	interface TreeNode {
-        id: string;
-		label: string;
-		children?: TreeNode[];
-	}
+	import TreeNode, { type TreeNodeType } from './TreeNode.svelte';
 
 	let { tree, visibleNodesChanged } = $props<{
-		tree: TreeNode,
+		tree: TreeNodeType,
 		visibleNodesChanged?: (event: { visibleNodes: Set<string> }) => void
 	}>();
 	
 	// Store visible nodes in the DOM
-	let visibleNodes: Set<string> = new Set([tree.id]);
+	let visibleNodes = $state(new Set([tree.id]));
 	
 	// Function to add a node to visible nodes
 	function addVisibleNode(nodeId: string) {

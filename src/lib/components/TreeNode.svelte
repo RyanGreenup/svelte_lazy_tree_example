@@ -1,23 +1,26 @@
 <script lang="ts">
 	import { ChevronRight } from '@lucide/svelte';
+	// Self-import for recursive rendering (replacing svelte:self)
+	import TreeNodeSelf from './TreeNode.svelte';
 
-	interface TreeNode {
+	// Define the TreeNode interface
+	export interface TreeNodeType {
         id: string;
 		label: string;
-		children?: TreeNode[];
+		children?: TreeNodeType[];
 	}
 
 	let { tree, depth = 0, nodeExpanded, nodeCollapsed } = $props<{
-		tree: TreeNode,
+		tree: TreeNodeType,
 		depth?: number,
 		nodeExpanded?: (detail: { nodeId: string, depth: number }) => void,
 		nodeCollapsed?: (detail: { nodeId: string, childIds: string[], depth: number }) => void
 	}>();
 	
 	const { label, children = [] } = tree;
-	let expanded: boolean = false;
-	let itemsInView: TreeNode[] = [];
-	let visibleChildIds: string[] = [];
+	let expanded = $state(false);
+	let itemsInView = $state<TreeNodeType[]>([]);
+	let visibleChildIds = $state<string[]>([]);
 
 	const toggleExpansion = (): void => {
 		expanded = !expanded;
@@ -81,8 +84,8 @@
 		tabindex="-1"
 		data-node-id={tree.id}
 		aria-expanded={expanded}
-		on:click={toggleExpansion}
-		on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? toggleExpansion() : null}
+		onclick={toggleExpansion}
+		onkeydown={(e) => e.key === 'Enter' || e.key === ' ' ? toggleExpansion() : null}
 	>
 		<span class="tree-icon" class:tree-icon-expanded={expanded}>
 			<ChevronRight class="h-4 w-4" />
@@ -92,7 +95,7 @@
 	{#if expanded}
 		<div class="tree-children">
 			{#each itemsInView as child, i}
-				<svelte:self 
+				<TreeNodeSelf 
 					tree={child} 
 					depth={depth + 1} 
 					nodeExpanded={handleNodeExpanded}
