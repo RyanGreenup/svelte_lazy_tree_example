@@ -78,15 +78,20 @@
 		// Update selected node
 		const newSelectedElement = visibleElements[newIndex];
 		if (newSelectedElement) {
-			selectedNodeId = newSelectedElement.getAttribute('data-node-id');
-			// Scroll the element into view if needed
-			newSelectedElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			const nodeId = newSelectedElement.getAttribute('data-node-id');
+			if (nodeId) {
+				selectedNodeId = nodeId;
+				// Scroll the element into view if needed
+				newSelectedElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			}
 		}
 	}
 	
 	// Set up keyboard event listeners
 	onMount(() => {
-		containerRef.focus();
+		if (containerRef) {
+			containerRef.focus();
+		}
 		return () => {};
 	});
 </script>
@@ -95,7 +100,7 @@
 	class="tree-container" 
 	bind:this={containerRef}
 	tabindex="0"
-	on:keydown={handleKeyDown}
+	on:keydown|preventDefault={handleKeyDown}
 >
 	<div class="tree-item">
 		<TreeNode 
