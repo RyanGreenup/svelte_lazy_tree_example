@@ -69,12 +69,29 @@
 	
 	// Handle keyboard navigation
 	function handleKeyDown(event: KeyboardEvent) {
-		if (event.key !== 'j' && event.key !== 'k') return;
+		if (event.key !== 'j' && event.key !== 'k' && event.key !== ' ' && event.key !== 'Enter') return;
 		
 		event.preventDefault();
 		const visibleElements = getVisibleNodeElements();
 		if (visibleElements.length === 0) return;
 		
+		// Handle space or enter key to toggle expansion
+		if (event.key === ' ' || event.key === 'Enter') {
+			if (selectedNodeId) {
+				// Find the element with the selected node ID
+				const selectedElement = visibleElements.find(
+					el => el.getAttribute('data-node-id') === selectedNodeId
+				);
+				
+				if (selectedElement) {
+					// Simulate a click to toggle expansion
+					selectedElement.click();
+				}
+			}
+			return;
+		}
+		
+		// Handle j/k navigation
 		// Find the index of the currently selected node
 		let currentIndex = visibleElements.findIndex(
 			el => el.getAttribute('data-node-id') === selectedNodeId
