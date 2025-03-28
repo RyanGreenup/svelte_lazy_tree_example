@@ -2,6 +2,7 @@
 	import { ChevronRight } from '@lucide/svelte';
 
 	interface TreeNode {
+        id: string;
 		label: string;
 		children?: TreeNode[];
 	}
@@ -35,6 +36,7 @@
 				class="tree-node"
 				role="button"
 				tabindex="-1"
+				data-node-id={tree.id}
 				aria-expanded={expanded}
 				on:click={toggleExpansion}
 				on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? toggleExpansion() : null}
@@ -42,7 +44,7 @@
 				<span class="tree-icon" class:tree-icon-expanded={expanded}>
 					<ChevronRight class="h-4 w-4" />
 				</span>
-				<span class="tree-label">{label}</span>
+				<span class="tree-label">{label} <span class="tree-id">[{tree.id.substring(0, 8)}]</span></span>
 			</div>
 			{#if expanded}
 				<div class="tree-children">
@@ -55,9 +57,9 @@
 				</div>
 			{/if}
 		{:else}
-			<div class="tree-leaf">
+			<div class="tree-leaf" data-node-id={tree.id}>
 				<span class="tree-leaf-spacer"></span>
-				<span class="tree-label">{label}</span>
+				<span class="tree-label">{label} <span class="tree-id">[{tree.id.substring(0, 8)}]</span></span>
 			</div>
 		{/if}
 	</div>
@@ -117,6 +119,12 @@
 	.tree-label {
 		font-size: 0.875rem;
 		color: hsl(var(--bc, 215 28% 17%));
+	}
+	
+	.tree-id {
+		font-size: 0.75rem;
+		color: hsl(var(--bc, 215 28% 17%) / 0.6);
+		font-style: italic;
 	}
 
 	.tree-children {

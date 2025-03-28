@@ -1,5 +1,6 @@
 <script lang="ts">
 	import TreeView from '../lib/components/TreeView.svelte';
+	import { v4 as uuidv4 } from 'uuid';
   import {
     Folder,
     LucideSidebar,
@@ -12,10 +13,10 @@
   } from "@lucide/svelte";
 
 	interface TreeNode {
+        id: string
 		label: string;
 		children?: TreeNode[];
 	}
-
 	// Function to generate a large tree structure using recursion
 	function generateTree(
 		labelPrefix: string,
@@ -24,6 +25,7 @@
 		childrenPerNode: number
 	): TreeNode {
 		const node: TreeNode = {
+			id: uuidv4(),
 			label: `${labelPrefix}`
 		};
 
