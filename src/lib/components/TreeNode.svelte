@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { ChevronRight } from '@lucide/svelte';
-	import { createEventDispatcher } from 'svelte';
 
 	interface TreeNode {
         id: string;
@@ -11,26 +10,30 @@
 	export let tree: TreeNode;
 	export let depth: number = 0;
 	
+	// Define callback props
+	let { nodeExpanded, nodeCollapsed } = $props<{
+		nodeExpanded?: (detail: { nodeId: string, depth: number }) => void,
+		nodeCollapsed?: (detail: { nodeId: string, childIds: string[], depth: number }) => void
+	}>();
+	
 	const { label, children = [] } = tree;
 	let expanded: boolean = false;
 	let itemsInView: TreeNode[] = [];
 	let visibleChildIds: string[] = [];
-	
-	const dispatch = createEventDispatcher();
 
 	const toggleExpansion = (): void => {
 		expanded = !expanded;
 		updateView();
 		
 		if (expanded) {
-			// Dispatch event when node is expanded
-			dispatch('nodeExpanded', { 
+			// Call callback when node is expanded
+			nodeExpanded?.({ 
 				nodeId: tree.id,
 				depth
 			});
 		} else {
-			// Dispatch event when node is collapsed with all child IDs
-			dispatch('nodeCollapsed', { 
+			// Call callback when node is collapsed with all child IDs
+			nodeCollapsed?.({ 
 				nodeId: tree.id,
 				childIds: visibleChildIds,
 				depth
@@ -50,24 +53,24 @@
 	};
 	
 	// Track child node expansion/collapse
-	const handleNodeExpanded = (event) => {
+	const handleNodeExpanded = (detail) => {
 		// Add child node ID to our visible children list
-		visibleChildIds = [...visibleChildIds, event.detail.nodeId];
+		visibleChildIds = [...visibleChildIds, detail.nodeId];
 		// Forward the event up
-		dispatch('nodeExpanded', event.detail);
+		nodeExpanded?.(detail);
 	};
 	
-	const handleNodeCollapsed = (event) => {
+	const handleNodeCollapsed = (detail) => {
 		// Remove collapsed child IDs from our visible children list
-		const childToRemove = event.detail.nodeId;
-		const childrenToRemove = event.detail.childIds;
+		const childToRemove = detail.nodeId;
+		const childrenToRemove = detail.childIds;
 		
 		visibleChildIds = visibleChildIds.filter(id => 
 			id !== childToRemove && !childrenToRemove.includes(id)
 		);
 		
 		// Forward the event up
-		dispatch('nodeCollapsed', event.detail);
+		nodeCollapsed?.(detail);
 	};
 
 	updateView();
@@ -94,8 +97,8 @@
 				<svelte:self 
 					tree={child} 
 					depth={depth + 1} 
-					on:nodeExpanded={handleNodeExpanded}
-					on:nodeCollapsed={handleNodeCollapsed}
+					nodeExpanded={handleNodeExpanded}
+					nodeCollapsed={handleNodeCollapsed}
 				/>
 			{/each}
 			{#if children.length > 100}
