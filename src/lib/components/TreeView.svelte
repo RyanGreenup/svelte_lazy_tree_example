@@ -1,5 +1,6 @@
 <script lang="ts">
-	import TreeNode, { type TreeNodeType } from './TreeNode.svelte';
+	import TreeNode from './TreeNode.svelte';
+	import type { TreeNodeType } from './TreeNode.svelte';
 
 	let { tree, visibleNodesChanged } = $props<{
 		tree: TreeNodeType,

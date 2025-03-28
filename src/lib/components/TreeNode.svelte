@@ -1,14 +1,16 @@
-<script lang="ts">
-	import { ChevronRight } from '@lucide/svelte';
-	// Self-import for recursive rendering (replacing svelte:self)
-	import TreeNodeSelf from './TreeNode.svelte';
-
-	// Define the TreeNode interface
+<script context="module" lang="ts">
+	// Define the TreeNode interface in module context so it can be exported
 	export interface TreeNodeType {
         id: string;
 		label: string;
 		children?: TreeNodeType[];
 	}
+</script>
+
+<script lang="ts">
+	import { ChevronRight } from '@lucide/svelte';
+	// Self-import for recursive rendering (replacing svelte:self)
+	import TreeNodeSelf from './TreeNode.svelte';
 
 	let { tree, depth = 0, nodeExpanded, nodeCollapsed } = $props<{
 		tree: TreeNodeType,
